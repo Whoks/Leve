@@ -1,0 +1,5 @@
+Search keywords derived from Unicode CLDR release-47 common/annotations/zh.xml and en.xml
+https://github.com/unicode-org/cldr/tree/release-47/common/annotations
+Copyright Unicode, Inc. See Unicode-LICENSE.txt. Converted and indexed by tools/prepare.py, including readings derived from Unihan.
+
+Reading-specific ranks in words also derived from Unihan 16.0.0 kHanyuPinlu, normalized and merged by tools/prepare.py.

@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package local.leaf;
+
+class Drag {
+  final boolean delete, composing;
+  boolean active;
+  int last, delay = 65;
+  float slope = 1.8f;
+
+  Drag(boolean del, boolean raw) {
+    delete = del;
+    composing = raw;
+  }
+
+  // Signed steps from initial contact. Positive steps restore the current gesture’s deleted text.
+  int updateIfEnabled(
+      boolean enabled, float x, float y, long ms, boolean multi, int threshold, int step) {
+    if (!enabled) return 0;
+    return update(x, y, ms, multi, threshold, step);
+  }
+
+  int update(float x, float y, long ms, boolean multi, int threshold, int step) {
+    if (multi) return 0;
+    if (!active) {
+      if ((delete && x >= 0) || !Edit.activate(x, y, ms, false, threshold, delay, slope)) return 0;
+      active = true;
+      last = (int) x;
+      return x < 0 ? -1 : 1;
+    }
+    if (delete && composing) return 0;
+    int count = (int) ((x - last) / step);
+
+    last += count * step;
+    return count;
+  }
+}

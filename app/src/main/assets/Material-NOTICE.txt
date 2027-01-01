@@ -1,0 +1,8 @@
+Google Material Icons Round
+https://github.com/google/material-design-icons
+Apache License 2.0 (Material-LICENSE.txt)
+Android vector resources from android/{action/settings,action/language,communication/dialpad,hardware/keyboard,hardware/keyboard_arrow_*}/materialiconsround/black/res/drawable/
+Modified filenames and tint attribute to use the Android platform theme.
+Also includes content/content_paste, social/emoji_emotions and social/sentiment_satisfied (same platform tint modification).
+Search: action/search, platform tint adaptation.
+Toolbar and menus: action/translate, action/code, editor/format_quote, editor/short_text, editor/text_fields, editor/functions, action/swap_vert, editor/format_size, communication/chat_bubble_outline, action/view_module, navigation/arrow_upward, hardware/keyboard_capslock. Platform tint adaptation.

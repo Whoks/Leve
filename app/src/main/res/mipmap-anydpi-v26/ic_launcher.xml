@@ -1,0 +1,4 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/leve_mint"/>
+    <foreground android:drawable="@drawable/leve_mark"/>
+</adaptive-icon>

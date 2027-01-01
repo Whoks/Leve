@@ -1,0 +1,32 @@
+青叶输入法 Leve 1.0.0 · 开源许可与致谢
+2027-01-01
+
+Leve 自有代码采用 GNU General Public License version 3 only (SPDX: GPL-3.0-only)，提供时不作担保。详见 GPL-3.0.txt。第三方材料保留各自版权和许可。本清单并不代表每个间接数据来源都已授权再分发。
+
+中文拼音与九键词典 | words、syllables
+• Rime 袖珍简化字拼音 pinyin_simp.dict.yaml，源自 Android Pinyin IME。Apache-2.0。已提取多字词，并转换为 Leve 索引。见 PinyinSimp-NOTICE.txt、PinyinSimp-AOSP-NOTICE.txt 和 Apache-2.0.txt。
+• 单字读音和读音频次来自 Unihan 16.0.0，保留 Unicode-LICENSE.txt 和 Unicode-NOTICE.txt。另含项目自编词表 upstream/basic.tsv，按表内顺序优先匹配。
+
+其他资源
+• OpenCC 1.1.9，Carbo Kuo (BYVoid) 和贡献者。STCharacters.txt、STPhrases.txt 原样使用。Apache-2.0，详见 OpenCC-AUTHORS.txt、OpenCC-NOTICE.txt、OpenCC-LICENSE.txt。
+• Google Material Icons Round，Google，Apache-2.0。修改文件名与 Android 主题色引用，见 Material-NOTICE.txt、Material-LICENSE.txt。
+• Unicode CLDR 47，Copyright © 2004-2025 Unicode, Inc.，Unicode License v3。names.tsv 是简中、英文注释的拼音与关键词索引。见 Unicode-NOTICE.txt、Unicode-LICENSE.txt。
+
+
+手写笔画数据 | ink.bin
+Copyright (C) 1999 Arphic Technology Co., Ltd. · ARPHIC PUBLIC LICENSE
+源自 Make Me a Hanzi 的 graphics.txt（Arphic PL KaitiM GB、Arphic PL UKai）。
+https://github.com/skishore/makemeahanzi/blob/master/COPYING
+Leve 于 2026-12-31 提取每笔中线、等距离采样、归一化并量化为独立二进制索引，保留原授权，不作担保。可依原许可复制、修改和再分发该数据。请阅读随附 ARPHICPL.TXT、Arphic-zh_CN.UTF-8.txt、Arphic-zh_TW.UTF-8.txt。对应原料与转换脚本在本地源码包的 upstream/graphics.txt 和 tools/ink.py。未使用该项目的 dictionary.txt。
+
+汉字读音 | readings.tsv
+Unicode, Inc. Unihan 16.0.0 · Unicode License v3（见 Unicode-LICENSE.txt）
+https://www.unicode.org/Public/16.0.0/ucd/Unihan.zip
+Leve 于 2026-12-31 提取 kMandarin、kHanyuPinlu、kTGHZ2013、kXHC1983，缺失时补用 kHanyuPinyin 并去重。此数据经修改，非 Unicode 官方版本。
+
+英文补全 | english.lex
+SCOWL 2020.12.07 · Copyright 2000-2018 Kevin Atkinson and respective contributors.
+https://deb.debian.org/debian/pool/main/s/scowl/scowl_2020.12.07.orig.tar.gz
+取 English 和 American 的 10 到 60 级词表，过滤并按等级、长度、字母序整理，增加少量手工优先项。完整署名、来源与许可见 SCOWL-LICENSE.txt。
+
+全量版另见 OCR-NOTICE.txt。

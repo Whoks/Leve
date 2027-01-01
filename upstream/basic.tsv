@@ -1,0 +1,324 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Public starter vocabulary, in priority order.
+了	le
+你	ni
+中	zhong
+好	hao
+密	mi
+米	mi
+你好	ni hao
+中国	zhong guo
+比如这样	bi ru zhe yang
+比如	bi ru
+这样	zhe yang
+这么	zhe me
+打字	da zi
+删掉	shan diao
+闪电	shan dian
+少点	shao dian
+南京	nan jing
+胖	pang
+爱心	ai xin
+我	wo
+的	de
+是	shi
+有	you
+没有	mei you
+我们	wo men
+谢谢	xie xie
+早上好	zao shang hao
+晚上好	wan shang hao
+再见	zai jian
+输入法	shu ru fa
+青叶	qing ye
+手写	shou xie
+今天	jin tian
+明天	ming tian
+昨天	zuo tian
+怎么	zen me
+可以	ke yi
+好的	hao de
+知道	zhi dao
+现在	xian zai
+什么	shen me
+我爱你	wo ai ni
+大	da
+字	zi
+这	zhe
+么	me
+比	bi
+如	ru
+样	yang
+写	xie
+西	xi
+一	yi
+了	liao
+不	bu
+在	zai
+就	jiu
+还	hai
+想	xiang
+人	ren
+去	qu
+来	lai
+国	guo
+爱	ai
+心	xin
+哎	ai
+艾	ai
+矮	ai
+唉	ai
+行	xing
+行	hang
+北京	bei jing
+上海	shang hai
+广州	guang zhou
+时间	shi jian
+天气	tian qi
+工作	gong zuo
+朋友	peng you
+学习	xue xi
+晚安	wan an
+快乐	kuai le
+拼音	pin yin
+中文	zhong wen
+键盘	jian pan
+开源	kai yuan
+测试	ce shi
+
+# Hand-curated conversation and input vocabulary.
+说	shuo
+卡	ka
+吗	ma
+要	yao
+会	hui
+能	neng
+到	dao
+那	na
+也	ye
+对	dui
+都	dou
+给	gei
+看	kan
+请	qing
+等	deng
+回	hui
+发	fa
+再	zai
+从	cong
+吧	ba
+呢	ne
+啊	a
+嗯	en
+呀	ya
+哦	o
+啦	la
+哈	ha
+和	he
+用	yong
+很	hen
+让	rang
+家	jia
+上	shang
+下	xia
+先	xian
+新	xin
+他	ta
+她	ta
+它	ta
+们	men
+好啊	hao a
+不用	bu yong
+不行	bu xing
+不知道	bu zhi dao
+不好意思	bu hao yi si
+不客气	bu ke qi
+不会	bu hui
+不是	bu shi
+没事	mei shi
+没问题	mei wen ti
+没关系	mei guan xi
+没想到	mei xiang dao
+没什么	mei shen me
+不用谢	bu yong xie
+不太	bu tai
+一定	yi ding
+一样	yi yang
+一起	yi qi
+一下	yi xia
+一个	yi ge
+一点	yi dian
+一会儿	yi hui er
+一直	yi zhi
+已经	yi jing
+以后	yi hou
+以前	yi qian
+也是	ye shi
+还是	hai shi
+还有	hai you
+还好	hai hao
+就是	jiu shi
+就是这样	jiu shi zhe yang
+只是	zhi shi
+其实	qi shi
+可能	ke neng
+如果	ru guo
+但是	dan shi
+然后	ran hou
+因为	yin wei
+所以	suo yi
+应该	ying gai
+需要	xu yao
+觉得	jue de
+感觉	gan jue
+希望	xi wang
+喜欢	xi huan
+想要	xiang yao
+真的	zhen de
+确实	que shi
+非常	fei chang
+比较	bi jiao
+最好	zui hao
+最近	zui jin
+刚才	gang cai
+这里	zhe li
+那个	na ge
+这个	zhe ge
+哪儿	na er
+哪里	na li
+什么时间	shen me shi jian
+为什么	wei shen me
+怎么办	zen me ban
+怎么样	zen me yang
+怎么了	zen me le
+多少	duo shao
+什么时候	shen me shi hou
+时候	shi hou
+大家	da jia
+大家好	da jia hao
+你们	ni men
+他们	ta men
+你的	ni de
+我的	wo de
+他的	ta de
+她的	ta de
+我觉得	wo jue de
+我知道	wo zhi dao
+我也是	wo ye shi
+我想	wo xiang
+我在	wo zai
+你在吗	ni zai ma
+在吗	zai ma
+在家	zai jia
+收到	shou dao
+可以吗	ke yi ma
+好吧	hao ba
+好了	hao le
+对不起	dui bu qi
+麻烦	ma fan
+麻烦你	ma fan ni
+辛苦了	xin ku le
+谢谢你	xie xie ni
+请问	qing wen
+请稍等	qing shao deng
+等一下	deng yi xia
+马上	ma shang
+马上到	ma shang dao
+到了	dao le
+回来	hui lai
+回家	hui jia
+出发	chu fa
+路上	lu shang
+下班	xia ban
+上班	shang ban
+吃饭	chi fan
+睡觉	shui jiao
+早安	zao an
+早上	zao shang
+上午	shang wu
+中午	zhong wu
+下午	xia wu
+晚上	wan shang
+今晚	jin wan
+明早	ming zao
+后天	hou tian
+周末	zhou mo
+每天	mei tian
+分钟	fen zhong
+小时	xiao shi
+现在就	xian zai jiu
+生日快乐	sheng ri kuai le
+新年快乐	xin nian kuai le
+哈哈	ha ha
+哈哈哈	ha ha ha
+加油	jia you
+好看	hao kan
+好吃	hao chi
+开心	kai xin
+开心点	kai xin dian
+平安	ping an
+注意安全	zhu yi an quan
+生活	sheng huo
+世界	shi jie
+你好世界	ni hao shi jie
+手机	shou ji
+电脑	dian nao
+软件	ruan jian
+安卓	an zhuo
+设置	she zhi
+安装	an zhuang
+下载	xia zai
+打开	da kai
+关闭	guan bi
+更新	geng xin
+版本	ban ben
+离线	li xian
+输入	shu ru
+文字	wen zi
+词库	ci ku
+简体	jian ti
+繁体	fan ti
+英文	ying wen
+九键	jiu jian
+全拼	quan pin
+候选	hou xuan
+复制	fu zhi
+粘贴	zhan tie
+删除	shan chu
+恢复	hui fu
+选择	xuan ze
+调整	tiao zheng
+修改	xiu gai
+项目	xiang mu
+功能	gong neng
+使用	shi yong
+用户	yong hu
+问题	wen ti
+解决	jie jue
+信息	xin xi
+消息	xiao xi
+发送	fa song
+文件	wen jian
+图片	tu pian
+照片	zhao pian
+视频	shi pin
+电话	dian hua
+地址	di zhi
+学校	xue xiao
+公司	gong si
+会议	hui yi
+北京大学	bei jing da xue
+重庆	chong qing
+银行	yin hang
+音乐	yin yue
+长大	zhang da
+重新	chong xin
+了解	liao jie
+方便	fang bian
+联系	lian xi
+确认	que ren
+完成	wan cheng
+开始	kai shi
+结束	jie shu
+欢迎	huan ying
+欢迎使用	huan ying shi yong

@@ -1,0 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only. Original Leve handwriting icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M4,16.5 L5.3,12 L14.7,2.6 Q16.2,1.1 17.7,2.6 L19.2,4.1 Q20.7,5.6 19.2,7.1 L9.8,16.5 L4,18 Z M13.1,4.2 L17.6,8.7 M4,21 C8,19 10,23 14,21 S18,20 21,21"/>
+</vector>

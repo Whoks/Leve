@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+upstream/* -text
+app/src/main/assets/* -text
+COPYING -text
+*.png binary
+*.jar binary
+*.zip binary
+*.gz binary
+
+app/src/full/assets/* -text
+
+upstream/rime-pinyin-simp/* -text
+
+*.cer binary

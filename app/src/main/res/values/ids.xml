@@ -1,0 +1,10 @@
+<resources>
+    <item type="id" name="keyboard_test"/>
+    <item type="id" name="phrase_text"/>
+    <item type="id" name="phrase_code"/>
+    <item type="id" name="settings_scroll"/>
+    <item type="id" name="idle_source"/>
+    <item type="id" name="idle_save"/>
+    <item type="id" name="idle_preview"/>
+    <item type="id" name="preedit"/>
+</resources>

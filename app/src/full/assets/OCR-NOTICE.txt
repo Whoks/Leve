@@ -1,0 +1,9 @@
+全量版离线手写识别
+
+PP-OCRv5_mobile_rec_onnx · PaddlePaddle / PaddleOCR · Apache License 2.0
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx/tree/ed152b8b495f84de93cda5709d768548a9127622
+ppocrv5.onnx 为官方 inference.onnx 原始权重，未修改。ppocrv5.idx 从 inference.yml 转换为大端 Unicode 码点表，添加 CTC 空白及末尾空格。许可全文见 Paddle-LICENSE.txt。
+
+ONNX Runtime Android 1.22.0 · Copyright (c) Microsoft Corporation · MIT
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+使用与安装包架构匹配的原生库。许可与第三方声明见 ORT-LICENSE.txt 和 ORT-ThirdPartyNotices.txt。
