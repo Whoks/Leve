@@ -11,6 +11,18 @@ public class InputModesTest {
   private static EnglishLexicon lex;
   private static InkMatcher ink;
 
+  @Test
+  public void edgeDwellToleratesDriftButStopsOutsideBand() {
+    assertEquals(-1, Drag.edge(31, 10, 360, 290, 36, 12, 0));
+    assertEquals(-1, Drag.edge(43, -10, 360, 290, 36, 12, -1));
+    assertEquals(0, Drag.edge(49, 10, 360, 290, 36, 12, -1));
+    assertEquals(1, Drag.edge(328, 10, 360, 290, 36, 12, 0));
+    assertEquals(1, Drag.edge(317, 10, 360, 290, 36, 12, 1));
+    assertEquals(0, Drag.edge(310, 10, 360, 290, 36, 12, 1));
+    assertEquals(0, Drag.edge(10, -30, 360, 290, 36, 12, -1));
+    assertEquals(0, Drag.edge(31, 10, 360, 290, 18, 12, 0));
+  }
+
   @BeforeClass
   public static void load() throws Exception {
     lex = new EnglishLexicon(new FileInputStream("assets/english.lex"));

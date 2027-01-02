@@ -26,6 +26,18 @@ public class Leaf extends InputMethodService {
   final Composition composing = new Composition(this);
 
   @Override
+  public boolean onEvaluateFullscreenMode() {
+    // Keep the editor visible in landscape and behind the expanded handwriting pad.
+    return false;
+  }
+
+  @Override
+  public void onComputeInsets(Insets out) {
+    super.onComputeInsets(out);
+    surfaceUi.canvasInsets(out);
+  }
+
+  @Override
   public View onCreateInputView() {
     return surfaceUi.onCreateInputView();
   }
@@ -58,6 +70,10 @@ public class Leaf extends InputMethodService {
 
   final android.content.SharedPreferences.OnSharedPreferenceChangeListener listener =
       (store, name) -> {
+        if ("nineLeft".equals(name) && this.keys != null && layoutUi.split()) {
+          layoutUi.layout();
+          composing.refresh();
+        }
         if ("inkMode".equals(name)) hand.modeChanged();
         if ("idleEnabled".equals(name) || "idleSource".equals(name) || "idleReset".equals(name))
           idle.reload("idleReset".equals(name));
@@ -174,10 +190,12 @@ public class Leaf extends InputMethodService {
     composing.edit.clear();
     gestures.shift.reset();
     int type = info.inputType & 15, variation = info.inputType & 4080;
+    layoutUi.restoreMode();
     layoutUi.numbers = type == 2 || type == 3;
     symbols = false;
     english =
-        layoutUi.numbers
+        english
+            || layoutUi.numbers
             || variation == 128
             || variation == 144
             || variation == 224

@@ -12,6 +12,15 @@ class Drag {
     composing = raw;
   }
 
+  // Use a wider exit band so touch noise does not reset the dwell timer.
+  static int edge(float x, float y, int width, int height, int band, int slack, int current) {
+    if (width <= 0 || height <= 0 || y < -2 * slack || y > height + 2 * slack) return 0;
+    int zone = Math.min(width / 5, band);
+    if (x <= zone + (current == -1 ? slack : 0)) return -1;
+    if (x >= width - zone - (current == 1 ? slack : 0)) return 1;
+    return 0;
+  }
+
   // Signed steps from initial contact. Positive steps restore the current gesture’s deleted text.
   int updateIfEnabled(
       boolean enabled, float x, float y, long ms, boolean multi, int threshold, int step) {

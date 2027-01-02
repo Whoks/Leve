@@ -90,16 +90,44 @@ final class Handwriting {
     if (!writing() && ime.emptyInput()) ime.clipStore.displayClip();
   }
 
+  private boolean expanded() {
+    return ime.preference("expandedInk", false);
+  }
+
+  private void toggleCanvas() {
+    if (drawing) return;
+    ime.prefs().edit().putBoolean("expandedInk", !expanded()).apply();
+    ime.surfaceUi.clearCanvas();
+    if (pad.getParent() != null) ((ViewGroup) pad.getParent()).removeView(pad);
+    ime.keys.removeAllViews();
+    arrange();
+  }
+
   void layout() {
-    LinearLayout area = ime.surfaceUi.line(), side = ime.surfaceUi.line();
-    side.setOrientation(LinearLayout.VERTICAL);
     pad = new Pad();
-    area.addView(pad, new LinearLayout.LayoutParams(0, -1, 4));
-    area.addView(side, new LinearLayout.LayoutParams(0, -1, 1));
+    arrange();
+  }
+
+  private void arrange() {
+    boolean full = expanded();
+    LinearLayout area = ime.surfaceUi.line(), side = ime.surfaceUi.line();
+    if (full) {
+      ime.surfaceUi.expand(pad);
+      pad.setBackgroundColor((ime.surface & 0x00ffffff) | 0x99000000);
+      side = area;
+    } else {
+      pad.setBackground(ime.layoutUi.cap(ime.key, 16));
+      side.setOrientation(LinearLayout.VERTICAL);
+      area.addView(pad, new LinearLayout.LayoutParams(0, -1, 4));
+      area.addView(side, new LinearLayout.LayoutParams(0, -1, 1));
+    }
     for (String name : new String[] {"⌫", "撤笔", "重写"}) {
-      LinearLayout r = ime.surfaceUi.line();
-      side.addView(r, new LinearLayout.LayoutParams(-1, 0, 1));
-      ime.layoutUi.add(r, name, 1);
+      if (full) ime.layoutUi.add(side, name, 1);
+      else {
+        LinearLayout r = ime.surfaceUi.line();
+        side.addView(r, new LinearLayout.LayoutParams(-1, 0, 1));
+        ime.layoutUi.add(r, name, 1);
+      }
     }
     modeButton =
         ime.toolsPanel.action(
@@ -110,12 +138,15 @@ final class Handwriting {
             });
     modeButton.setTextSize(15);
     modeButton.setTextColor(ime.accent);
-    LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, 0, 1);
+    LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(full ? 0 : -1, full ? -1 : 0, 1);
     mp.setMargins(ime.dp(2), ime.dp(3), ime.dp(2), ime.dp(3));
     side.addView(modeButton, mp);
-    ime.keys.addView(area, -1, ime.layoutUi.rowHeight() * 3);
+    ime.keys.addView(area, -1, ime.layoutUi.rowHeight() * (full ? 1 : 3));
     LinearLayout bottom = ime.surfaceUi.line();
     ime.keys.addView(bottom, -1, ime.layoutUi.rowHeight());
+    TextView toggle = ime.toolsPanel.action(full ? "小窗" : "全屏", this::toggleCanvas);
+    toggle.setTextSize(15);
+    ime.toolsPanel.cell(bottom, toggle);
     for (String name : new String[] {"符", "123", "空格", "中/英", "换行"})
       ime.layoutUi.add(bottom, name, name.equals("空格") ? 2 : 1.2f);
   }
@@ -256,8 +287,26 @@ final class Handwriting {
       pen.setStrokeJoin(Paint.Join.ROUND);
     }
 
+    // Keep the same ink when switching canvas sizes, including undo history.
+    @Override
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+      if (oldW <= 0 || oldH <= 0 || w <= 0 || h <= 0 || paths.isEmpty()) return;
+      float scale = Math.min((float) w / oldW, (float) h / oldH);
+      Matrix matrix = new Matrix();
+      matrix.setScale(scale, scale);
+      matrix.postTranslate((w - oldW * scale) / 2, (h - oldH * scale) / 2);
+      for (Path path : paths) path.transform(matrix);
+      for (int i = 0; i < original.size(); i++) {
+        float[] stroke = original.get(i).clone();
+        matrix.mapPoints(stroke);
+        original.set(i, stroke);
+        lines.set(i, InkMatcher.sample(stroke));
+      }
+      if (drawing) matrix.mapPoints(points, 0, points, 0, used / 2);
+    }
+
     protected void onDraw(Canvas c) {
-      float x = getWidth() * .5f, y = getHeight() * .5f, r = y - ime.dp(9);
+      float x = getWidth() * .5f, y = getHeight() * .5f, r = Math.min(x, y) - ime.dp(9);
       pen.setColor(ime.tint);
       pen.setStyle(Paint.Style.STROKE);
       pen.setStrokeWidth(ime.dp(1));
@@ -272,7 +321,7 @@ final class Handwriting {
         pen.setTextAlign(Paint.Align.CENTER);
         pen.setColor(ime.ink);
         pen.setAlpha(130);
-        c.drawText("在此手写", x, y - ime.dp(12), pen);
+        c.drawText(expanded() ? "全屏手写 · 点小窗退出" : "在此手写", x, y - ime.dp(12), pen);
       }
       pen.setStyle(Paint.Style.STROKE);
       pen.setColor(ime.accent);

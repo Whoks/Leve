@@ -80,9 +80,8 @@ final class Composition {
           Nine answer = nineQuery ? new Nine(ime.engine, query, fixed) : null;
           List<Engine.Pick> result = nineQuery ? answer.picks : ime.engine.query(query);
           if (!correct) result.removeIf(p -> p.fix);
-          if (initials && query.length() == 1) {
-            String initial = nineQuery && !fixed.isEmpty() ? fixed.get(0) : query;
-            ime.engine.addInitial(result, initial);
+          if (initials) {
+            ime.engine.predict(result, query, nineQuery ? fixed : Collections.emptyList());
             if (nineQuery && fixed.isEmpty() && !result.isEmpty() && query.equals("5"))
               answer.reading = "l";
           }

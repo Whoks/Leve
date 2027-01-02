@@ -29,15 +29,51 @@ final class KeyLayout {
     return t9() ? Arrays.asList(grid).indexOf(s) + 1 : 0;
   }
 
+  boolean landscape() {
+    return ime.getResources().getConfiguration().orientation
+        == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+  }
+
+  boolean split() {
+    return landscape() && t9();
+  }
+
+  String modeKey() {
+    return landscape() ? "landscapeMode" : "portraitMode";
+  }
+
+  void restoreMode() {
+    String key = modeKey();
+    nine = ime.preference(key + "Nine", !landscape());
+    ime.hand.selected = ime.preference(key + "Hand", false);
+    ime.english = ime.preference(key + "Latin", false);
+  }
+
+  void rememberMode() {
+    String key = modeKey();
+    ime.prefs().edit()
+        .putBoolean(key + "Nine", nine)
+        .putBoolean(key + "Hand", ime.hand.selected)
+        .putBoolean(key + "Latin", ime.english)
+        .apply();
+  }
+
+  int heightPercent(boolean landscape) {
+    // Keep the former shared height until the user saves separate values.
+    return ime.prefs().getInt(landscape ? "landscapeHeight" : "portraitHeight",
+        ime.prefs().getInt("height", 100));
+  }
+
   int rowHeight() {
     return ime.dp(
-        (ime.getResources().getConfiguration().orientation == 2 ? 40 : 55)
-            * ime.prefs().getInt("height", 100)
+        (landscape() ? 40 : 55)
+            * heightPercent(landscape())
             / 100f);
   }
 
   void layout() {
     ime.toolsPanel.closeExtra();
+    ime.surfaceUi.clearCanvas();
     ime.keys.removeAllViews();
     ime.candidates.side = null;
     ime.candidates.rail = null;
@@ -46,18 +82,15 @@ final class KeyLayout {
       ime.hand.layout();
       return;
     }
+    if (split()) {
+      splitLayout();
+      return;
+    }
     if (t9() || numbers) {
-      LinearLayout panel = ime.surfaceUi.line(),
-          punct = ime.surfaceUi.line(),
-          core = ime.surfaceUi.line();
+      LinearLayout panel = ime.surfaceUi.line(), core = ime.surfaceUi.line();
       ime.keys.addView(panel, -1, rowHeight() * 3);
-      ime.candidates.side = punct;
-      ime.candidates.rail = new ScrollView(ime);
-      ime.candidates.rail.setVerticalScrollBarEnabled(false);
-      ime.candidates.rail.addView(ime.candidates.side, -1, -2);
-      panel.addView(ime.candidates.rail, new LinearLayout.LayoutParams(0, -1, 1));
+      attachRail(panel);
       panel.addView(core, new LinearLayout.LayoutParams(0, -1, 4.9f));
-      punct.setOrientation(LinearLayout.VERTICAL);
       core.setOrientation(LinearLayout.VERTICAL);
       for (int i = 0; i < 3; i++) {
         LinearLayout r = ime.surfaceUi.line();
@@ -66,7 +99,7 @@ final class KeyLayout {
           int n = i * 3 + j;
           add(r, numbers ? String.valueOf(n + 1) : grid[n], 1.3f);
         }
-        add(r, new String[] {"⌫", "重输", "0"}[i], 1);
+        add(r, new String[] {"⌫", "重输", numbers ? "空格" : "0"}[i], 1);
       }
     } else {
       String[] rows =
@@ -85,16 +118,72 @@ final class KeyLayout {
         if (i == 2) add(r, "⌫", 1.5f);
       }
     }
-    LinearLayout bottom = ime.surfaceUi.line();
-    ime.keys.addView(bottom, -1, rowHeight());
+    bottomRow(ime.keys);
+  }
+
+  private void bottomRow(LinearLayout parent) {
+    LinearLayout bottom = row(parent);
     boolean wide = t9() || numbers;
     add(bottom, ime.symbols ? "返回" : "符", 1.4f);
     add(bottom, numbers ? "返回" : "123", 1.3f);
     if (!wide) add(bottom, ime.toolsPanel.asciiPunct() ? "," : "，", .85f);
-    add(bottom, ime.english ? "English" : "空格", wide ? 2.8f : 2.6f);
+    add(bottom, numbers ? "0" : ime.english ? "English" : "空格", wide ? 2.8f : 2.6f);
     if (!wide) add(bottom, ime.toolsPanel.asciiPunct() ? "." : "。", .85f);
     add(bottom, ime.english ? "英/中" : "中/英", 1.3f);
     add(bottom, "换行", 1.4f);
+  }
+
+  private LinearLayout row(LinearLayout parent) {
+    LinearLayout row = ime.surfaceUi.line();
+    parent.addView(row, -1, rowHeight());
+    return row;
+  }
+
+  private LinearLayout column(LinearLayout parent, int weight) {
+    LinearLayout column = ime.surfaceUi.line();
+    column.setOrientation(LinearLayout.VERTICAL);
+    parent.addView(column, new LinearLayout.LayoutParams(0, -1, weight));
+    return column;
+  }
+
+  private void splitLayout() {
+    LinearLayout pair = ime.surfaceUi.line();
+    ime.keys.addView(pair, -1, rowHeight() * 4);
+    boolean left = ime.preference("nineLeft", false);
+    // A pinyin letter spans 1.3/5.9 of its panel, a digit spans 1/3.
+    // Keep their widths close and leave an untouchable gutter on either layout.
+    LinearLayout first = column(pair, left ? 60 : 40);
+    pair.addView(new Space(ime), ime.dp(18), -1);
+    LinearLayout second = column(pair, left ? 40 : 60);
+    LinearLayout chinese = left ? first : second, digits = left ? second : first;
+
+    LinearLayout panel = ime.surfaceUi.line();
+    chinese.addView(panel, -1, rowHeight() * 3);
+    attachRail(panel);
+    LinearLayout core = ime.surfaceUi.line();
+    core.setOrientation(LinearLayout.VERTICAL);
+    panel.addView(core, new LinearLayout.LayoutParams(0, -1, 4.9f));
+    for (int i = 0; i < 3; i++) {
+      LinearLayout cn = row(core), num = row(digits);
+      for (int k = 3 * i; k < 3 * i + 3; k++) {
+        add(cn, grid[k], 1.3f);
+        add(num, String.valueOf(k + 1), 1);
+      }
+      add(cn, new String[] {"⌫", "重输", "换位"}[i], 1);
+    }
+    LinearLayout num = row(digits);
+    for (String label : new String[] {".", "0", "空格"}) add(num, label, 1);
+    bottomRow(chinese);
+  }
+
+  private void attachRail(LinearLayout panel) {
+    LinearLayout punct = ime.surfaceUi.line();
+    punct.setOrientation(LinearLayout.VERTICAL);
+    ime.candidates.side = punct;
+    ime.candidates.rail = new ScrollView(ime);
+    ime.candidates.rail.setVerticalScrollBarEnabled(false);
+    ime.candidates.rail.addView(punct, -1, -2);
+    panel.addView(ime.candidates.rail, new LinearLayout.LayoutParams(0, -1, 1));
   }
 
   void mode(String action) {
@@ -109,6 +198,8 @@ final class KeyLayout {
       ime.english = false;
     }
     if (action.equals("中/英") || action.equals("英/中")) ime.english = !ime.english;
+    if (action.equals("布局") || action.equals("中/英") || action.equals("英/中"))
+      rememberMode();
     ime.symbols = action.equals("符");
     numbers = action.equals("123");
     ime.gestures.shift.reset();
@@ -180,7 +271,13 @@ final class KeyLayout {
     row.setMotionEventSplittingEnabled(true);
     row.addView(tile, lp);
     tile.setContentDescription(display);
-    tile.setOnClickListener(v -> ime.composing.tap(s));
+    tile.setOnClickListener(v -> {
+      if (s.equals("换位")) {
+        ime.prefs().edit().putBoolean("nineLeft", !ime.preference("nineLeft", false)).apply();
+      } else if (split() && s.matches("[0-9.]")) {
+        ime.gestures.literal(s);
+      } else ime.composing.tap(s);
+    });
     tile.setOnTouchListener(
         new View.OnTouchListener() {
           int epoch, threshold, started, step;
@@ -188,14 +285,14 @@ final class KeyLayout {
           float x, y, anchor, latest;
           long start;
           Drag drag;
-          int edge;
+          int edge, edgeWidth;
+          float edgeDx, edgeDy;
           long edgeStart;
           final Runnable repeat =
               new Runnable() {
                 public void run() {
                   if (edge == 0
                       || drag == null
-                      || !drag.active
                       || drag.composing
                       || started != ime.gestures.session
                       || epoch != ime.multiEpoch
@@ -205,6 +302,10 @@ final class KeyLayout {
                       || !ime.preference("edgeRepeat", true)
                       || !ime.preference("swipeDelete", true)
                       || ime.clipStore.privateField()) return;
+                  // Some devices stop sending MOVE as soon as the finger rests.
+                  // Recheck the time gate without bypassing distance or direction.
+                  if (!drag.active && (edge != -1 || drag.update(edgeDx, edgeDy,
+                      SystemClock.uptimeMillis() - start, false, threshold, step) == 0)) return;
                   int previous = ime.gestures.undo.size();
                   ime.gestures.scrub(edge);
                   if (previous == ime.gestures.undo.size()) return;
@@ -262,7 +363,11 @@ final class KeyLayout {
               drag.delay = ime.prefs().getInt(k + "swipeDelay", 65);
               drag.slope = ime.prefs().getInt(k + "swipeSlope", 18) / 10f;
               step = ime.dp(ime.prefs().getInt(k + "stepDp", 15));
-              if (del) ime.gestures.undo.clear();
+              if (del) {
+                setEdge(0);
+                edgeWidth = ime.dp(ime.prefs().getInt("delete.edgeWidth", 36));
+                ime.gestures.undo.clear();
+              }
               if (letter
                   || num != 0
                   || (enter && ime.composing.edit.raw.isEmpty() && ime.sendKey()))
@@ -314,7 +419,6 @@ final class KeyLayout {
             if (del) {
               int next = 0;
               if (action == MotionEvent.ACTION_MOVE
-                  && drag.active
                   && !drag.composing
                   && swipeAllowed
                   && !multi
@@ -322,8 +426,11 @@ final class KeyLayout {
                 int[] origin = new int[2];
                 ime.board.getLocationOnScreen(origin);
                 float pos = e.getRawX() - origin[0], vertical = e.getRawY() - origin[1];
-                if (vertical >= 0 && vertical <= ime.board.getHeight())
-                  next = pos <= ime.dp(18) ? -1 : pos >= ime.board.getWidth() - ime.dp(18) ? 1 : 0;
+                edgeDx = dx;
+                edgeDy = dy;
+                next = Drag.edge(pos, vertical, ime.board.getWidth(), ime.board.getHeight(),
+                    edgeWidth, ime.dp(12), edge);
+                if (!drag.active && (next != -1 || dx > -threshold)) next = 0;
               }
               setEdge(next);
             }

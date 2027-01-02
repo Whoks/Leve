@@ -67,9 +67,26 @@ initials = collections.defaultdict(dict)
 syllables = set()
 
 
+# Conversational repetitions get their own ranking, independent of single taps.
+echoes = {pair: 100000 - i for i, pair in enumerate(
+    'ha:哈 xi:嘻 la:啦 a:啊 en:嗯 o:哦 sha:啥 tu:突 he:呵 wu:呜 ma:嘛 '
+    'ya:呀 ba:吧 e:呃 wa:哇 wo:我 le:乐 gu:咕'.split())}
+
+
 def add(word, py, score):
     code = py.replace(' ', '')
-    syllables.update(py.split())
+    parts = py.split()
+    syllables.update(parts)
+    if len(parts) == len(word):
+        short = ''.join(part[0] for part in parts)
+        label = short + ':' + word
+        for key in (short, short.translate(keys)):
+            if len(word) == 1:
+                key = '~' + key
+                rank = echoes.get(py + ':' + word, score)
+            else:
+                rank = score
+            initials[key][label] = max(rank, initials[key].get(label, 0))
     for key, label in ((code, word), (code.translate(keys), py.replace(' ', "'") + ':' + word)):
         words[key][label] = max(score, words[key].get(label, 0))
         if len(word) == 1:
@@ -124,8 +141,9 @@ with (assets / 'words').open('w', encoding='utf8', newline='\n') as out:
     for prefix, groups in (('', words), ('~', initials)):
         for key, values in sorted(groups.items()):
             ordered = sorted(values, key=lambda w: (-values[w], w))
+            limit = 128 if not prefix else (80 if len(key) == 1 else 16)
             print(prefix + key, 0 if prefix else values[ordered[0]],
-                  *ordered[:80 if prefix else 128], file=out)
+                  *ordered[:limit], file=out)
 (assets / 'syllables').write_bytes(' '.join(sorted(syllables)).encode())
 names = collections.defaultdict(dict)
 for lang in ['zh', 'en']:

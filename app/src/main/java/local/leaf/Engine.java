@@ -51,6 +51,7 @@ class Engine {
   static class Pick {
     final String word;
     String reading;
+    boolean abbreviated;
     final int used;
     final boolean fix, literal;
 
@@ -107,6 +108,60 @@ class Engine {
       picks.add(0, new Pick("了", 1, false));
     for (int i = 2; i < row.length; i++)
       if (seen.add(row[i])) picks.add(new Pick(row[i], 1, false));
+  }
+
+  // One raw key per syllable. Keep the displayed reading aligned to cursor offsets.
+  void predict(List<Pick> picks, String raw, List<String> locks) {
+    int n = raw.length();
+    if (n == 0 || raw.indexOf(39) >= 0) return;
+    for (String lock : locks) if (lock.length() != 1) return;
+    String prefix = String.join("", locks);
+    String first = prefix.isEmpty() ? raw.substring(0, 1) : prefix.substring(0, 1);
+    if (n == 1) {
+      addInitial(picks, first);
+      return;
+    }
+    boolean same = true;
+    for (int i = 1; i < n; i++) same &= raw.charAt(i) == raw.charAt(0);
+    Set<String> seen = new HashSet<>();
+    int at = 0;
+    for (Pick pick : picks) {
+      seen.add(pick.word);
+      if (pick.used == n && !pick.fix && at < 3) at++;
+    }
+    // Reserve an early slot for a repeat, then dictionary phrases and other repeats.
+    List<Pick> extra = new ArrayList<>();
+    if (same) abbreviations(find("~~" + first), n, prefix, true, seen, extra);
+    int split = Math.min(1, extra.size());
+    List<Pick> phrases = new ArrayList<>();
+    abbreviations(find("~" + raw), n, prefix, false, seen, phrases);
+    extra.addAll(split, phrases);
+    picks.addAll(at, extra);
+    if (picks.isEmpty()) addInitial(picks, first);
+  }
+
+  private void abbreviations(String[] row, int n, String prefix, boolean repeat,
+      Set<String> seen, List<Pick> extra) {
+    if (row == null) return;
+    for (int i = 2; i < row.length && extra.size() < 8; i++) {
+      int colon = row[i].indexOf(':');
+      if (colon < 1) continue;
+      String letters = row[i].substring(0, colon), word = row[i].substring(colon + 1);
+      if (repeat) {
+        letters = String.join("", Collections.nCopies(n, letters));
+        word = String.join("", Collections.nCopies(n, word));
+      }
+      if (!letters.startsWith(prefix) || !seen.add(word)) continue;
+      Pick pick = new Pick(word, n, false);
+      pick.abbreviated = true;
+      StringBuilder reading = new StringBuilder();
+      for (int k = 0; k < letters.length(); k++) {
+        if (k > 0) reading.append(' ');
+        reading.append(letters.charAt(k));
+      }
+      pick.reading = reading.toString();
+      extra.add(pick);
+    }
   }
 
   List<Pick> query(String s) {

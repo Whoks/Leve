@@ -1270,11 +1270,12 @@ public class Setup extends Activity {
     picker.setOnClickListener(selectMode);
     chosen.setOnClickListener(selectMode);
     section("键盘与工具栏", R.drawable.ic_keyboard);
+    toggle("nineLeft", "横屏九键放左侧", "横竖屏分别记忆输入方式。横屏九键可点「换位」交换数字区与拼音区。", false);
     toggle("pairs", "自动配对符号", "输入左括号或中文左引号时补齐右半边", true);
     toggle("arrows", "显示左右光标键", "替换工具栏上的剪贴板和表情入口", false);
     toggle("codes", "显示九键编码", "在拼音旁显示按下的数字", false);
     section("拼音与候选", R.drawable.ic_translate);
-    toggle("initials", "单声母预测", "例如输入 l 就能看到「了」", true);
+    toggle("initials", "声母预测与简拼", "输入 l 预测「了」，输入 nh 预测「你好」，九键连按 4 可输入连续的「哈」", true);
     toggle("correct", "全拼纠错", "候选词下方的细线表示纠错或模糊音", true);
     link("模糊音", "前后鼻音、平翘舌音与易混声母", 4);
     section("剪贴板", R.drawable.ic_content_paste);
@@ -1338,6 +1339,8 @@ public class Setup extends Activity {
   private void sensitivity() {
     horizontal("", "移动正文光标", "在字母、数字分组或符号键上横滑多远才开始移动", "触发后每滑多远移动一字");
     horizontal("delete.", "退格左滑删除正文", "从退格键向左滑多远才删除第一个字", "每滑多远再删一字，右拉恢复也用这个值");
+    tune("delete.edgeWidth", "边缘连续删除与恢复触发宽度", "dp", 16, 64, 36,
+        "左右两侧各自的触发范围。滑到边缘停住仍不能连续删除或恢复时，可调大。");
     horizontal("pre.", "移动未上屏拼音光标", "开启拼音光标后，横滑多远开始移动", "每滑多远移动一个字母或九键编码");
     horizontal("clear.", "退格左滑清空拼音", "正在拼音输入时，从退格键左滑一次清空整串", null);
     section("上滑输入副字符", R.drawable.ic_swap_vert);

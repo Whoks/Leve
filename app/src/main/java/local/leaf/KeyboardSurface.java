@@ -40,7 +40,50 @@ final class KeyboardSurface {
     return d;
   }
 
+  private LinearLayout container;
+  private View canvas;
+
+  void showCanvas(boolean visible) {
+    if (canvas != null) canvas.setVisibility(visible ? View.VISIBLE : View.GONE);
+  }
+
+  void clearCanvas() {
+    if (canvas != null) {
+      container.removeView(canvas);
+      canvas = null;
+    }
+  }
+
+  void expand(View pad) {
+    canvas = pad;
+    container.addView(pad, 0, new LinearLayout.LayoutParams(-1, 0, 1));
+  }
+
+  void canvasInsets(InputMethodService.Insets out) {
+    if (canvas == null || !canvas.isShown() || canvas.getHeight() == 0) return;
+    // The editor resizes only for the controls. Strokes above them belong to the IME.
+    int[] pos = new int[2];
+    ime.board.getLocationInWindow(pos);
+    out.contentTopInsets = pos[1];
+    out.visibleTopInsets = pos[1];
+    container.getLocationInWindow(pos);
+    out.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+    out.touchableRegion.set(pos[0], pos[1],
+        pos[0] + container.getWidth(), pos[1] + container.getHeight());
+  }
+
   public View onCreateInputView() {
+    canvas = null;
+    container = new LinearLayout(ime) {
+      @Override
+      protected void onMeasure(int width, int height) {
+        if (canvas != null && canvas.getVisibility() == VISIBLE
+            && MeasureSpec.getMode(height) != MeasureSpec.UNSPECIFIED)
+          height = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(height), MeasureSpec.EXACTLY);
+        super.onMeasure(width, height);
+      }
+    };
+    container.setOrientation(LinearLayout.VERTICAL);
     ime.toolsPanel.extra = null;
     ime.candidates.panel = null;
     boolean dark = (ime.getResources().getConfiguration().uiMode & 48) == 32;
@@ -134,9 +177,10 @@ final class KeyboardSurface {
     ime.keys = line();
     ime.keys.setOrientation(LinearLayout.VERTICAL);
     ime.board.addView(ime.keys, -1, -2);
+    container.addView(ime.board, -1, -2);
     ime.layoutUi.layout();
     ime.composing.refresh();
-    return ime.board;
+    return container;
   }
 
   boolean adjustBars(View v) {

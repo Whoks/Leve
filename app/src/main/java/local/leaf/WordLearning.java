@@ -78,6 +78,7 @@ final class WordLearning {
   void chosen(Engine.Pick pick, boolean continued, String output) {
     String raw = ime.composing.edit.raw;
     if (!enabled()
+        || pick.abbreviated
         || pick.literal
         || pick.fix
         || pick.used <= 0

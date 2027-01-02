@@ -38,6 +38,14 @@ public class KeyboardTest {
         .putLong("idleReset", System.nanoTime())
         .putBoolean("history", false)
         .putBoolean("clipTip", true)
+        .putBoolean("portraitModeNine", true)
+        .putBoolean("portraitModeHand", false)
+        .putBoolean("portraitModeLatin", false)
+        .putBoolean("landscapeModeNine", false)
+        .putBoolean("landscapeModeHand", false)
+        .putBoolean("landscapeModeLatin", false)
+        .putBoolean("nineLeft", false)
+        .putBoolean("expandedInk", false)
         .remove("dismissedClip")
         .commit();
     context.getSharedPreferences("idleState", 0).edit().clear().commit();
@@ -182,6 +190,33 @@ public class KeyboardTest {
     e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
     inst.sendPointerSync(e);
     e.recycle();
+  }
+
+  @Test
+  public void fastEdgeDwell() {
+    SharedPreferences prefs = context.getSharedPreferences("leaf", 0);
+    int old = prefs.getInt("delete.swipeDelay", 65);
+    prefs.edit().putInt("delete.swipeDelay", 200).commit();
+    try {
+      String data = java.util.Collections.nCopies(12, "abcdefghij").toString();
+      inst.runOnMainSync(() -> {
+        field.setText(data);
+        field.setSelection(data.length());
+      });
+      open();
+      android.graphics.Point p = find(By.desc("⌫")).getVisibleCenter();
+      int inset = Math.round(30 * context.getResources().getDisplayMetrics().density);
+      long start = android.os.SystemClock.uptimeMillis();
+      touch(start, 0, p.x, p.y);
+      android.os.SystemClock.sleep(35);
+      touch(start, 2, inset, p.y);
+      android.os.SystemClock.sleep(1100);
+      touch(start, 1, inset, p.y);
+      device.waitForIdle();
+      assertTrue(data.length() - field.length() >= 5);
+    } finally {
+      prefs.edit().putInt("delete.swipeDelay", old).commit();
+    }
   }
 
   @Test
@@ -422,6 +457,117 @@ public class KeyboardTest {
     device.waitForIdle(500);
     inst.runOnMainSync(() -> assertEquals("help help", field.getText().toString()));
     find(By.desc("英/中")).click();
+  }
+
+  @Test
+  public void repeatAndNumbers() {
+    open();
+    for (int i = 0; i < 6; i++) find(By.desc("GHI")).click();
+    find(By.text("哈哈哈哈哈哈")).click();
+    find(By.desc("键盘布局"));
+    inst.runOnMainSync(() -> assertEquals("哈哈哈哈哈哈", field.getText().toString()));
+    find(By.desc("123")).click();
+    assertTrue(find(By.desc("0")).getVisibleCenter().y > find(By.desc("空格")).getVisibleCenter().y);
+  }
+
+  private void rotateToLandscape() throws Exception {
+    device.setOrientationLeft();
+    // Android can hide the IME when recreating the activity on rotation.
+    if (!device.wait(Until.hasObject(By.desc("键盘布局")), 1600))
+      find(By.res(context.getPackageName(), "keyboard_test")).click();
+  }
+
+  @Test
+  public void independentHeights() throws Exception {
+    SharedPreferences prefs = context.getSharedPreferences("leaf", 0);
+    prefs.edit().putInt("height", 105).remove("portraitHeight").remove("landscapeHeight").commit();
+    try {
+      open();
+      find(By.desc("快捷设置")).click();
+      find(By.text("键盘高度")).click();
+      find(By.desc("竖屏键盘高度"));
+      assertEquals(2, device.findObjects(By.text("105%")).size());
+      android.graphics.Rect r = find(By.desc("横屏键盘高度")).getVisibleBounds();
+      device.swipe(r.centerX(), r.centerY(), r.left + 2, r.centerY(), 12);
+      find(By.text("80%"));
+      find(By.text("应用")).click();
+      find(By.desc("GHI"));
+      assertEquals(105, prefs.getInt("portraitHeight", 0));
+      assertEquals(80, prefs.getInt("landscapeHeight", 0));
+      rotateToLandscape();
+      find(By.desc("Q"));
+      float density = context.getResources().getDisplayMetrics().density;
+      assertTrue(Math.abs(find(By.desc("Q")).getVisibleBounds().height() - 32 * density) <= 1);
+      find(By.desc("快捷设置")).click();
+      find(By.text("键盘高度")).click();
+      find(By.text("105%"));
+      find(By.text("80%"));
+      find(By.text("应用")).click();
+    } finally {
+      prefs.edit().remove("portraitHeight").remove("landscapeHeight").remove("height").commit();
+      device.setOrientationNatural();
+      device.unfreezeRotation();
+    }
+  }
+
+  @Test
+  public void orientationLayouts() throws Exception {
+    open();
+    find(By.desc("GHI"));
+    try {
+      rotateToLandscape();
+      find(By.desc("Q"));
+      find(By.desc("键盘布局")).click();
+      find(By.text("中文九键")).click();
+      assertTrue(find(By.desc("GHI")).getVisibleCenter().x > find(By.desc("6")).getVisibleCenter().x);
+      int letter = find(By.desc("GHI")).getVisibleBounds().width();
+      int number = find(By.desc("4")).getVisibleBounds().width();
+      assertTrue(Math.abs(letter - number) <= number / 12);
+      int gap = find(By.desc("分词")).getVisibleBounds().left
+          - find(By.desc("3")).getVisibleBounds().right;
+      assertTrue(gap >= 18 * context.getResources().getDisplayMetrics().density);
+      find(By.desc("123"));
+      find(By.desc("换位")).click();
+      device.waitForIdle();
+      assertTrue(find(By.desc("MNO")).getVisibleCenter().x < find(By.desc("4")).getVisibleCenter().x);
+      int gutter = find(By.desc("4")).getVisibleBounds().left
+          - find(By.desc("重输")).getVisibleBounds().right;
+      assertTrue(gutter >= 18 * context.getResources().getDisplayMetrics().density);
+      find(By.desc("6")).click();
+      find(By.res(context.getPackageName(), "keyboard_test").text("6"));
+      device.setOrientationNatural();
+      if (!device.wait(Until.hasObject(By.desc("键盘布局")), 1600))
+        find(By.res(context.getPackageName(), "keyboard_test")).click();
+      find(By.desc("123"));
+      find(By.desc("GHI"));
+      rotateToLandscape();
+      find(By.desc("换位"));
+      assertTrue(find(By.desc("MNO")).getVisibleCenter().x < find(By.desc("4")).getVisibleCenter().x);
+    } finally {
+      device.setOrientationNatural();
+      device.unfreezeRotation();
+    }
+  }
+
+  @Test
+  public void expandedHandwriting() {
+    open();
+    find(By.desc("键盘布局")).click();
+    find(By.text("手写")).click();
+    int small = find(By.desc("手写区域")).getVisibleBounds().height();
+    find(By.text("全屏")).click();
+    find(By.text("小窗"));
+    android.graphics.Rect pad = find(By.desc("手写区域")).getVisibleBounds();
+    assertTrue(pad.height() > small && pad.top < device.getDisplayHeight() / 4);
+    int x = pad.centerX(), y = pad.centerY(), u = Math.min(pad.height(), pad.width()) / 12;
+    device.swipe(x - 4 * u, y - u, x + 4 * u, y - u, 14);
+    device.swipe(x, y - 5 * u, x - 4 * u, y + 4 * u, 14);
+    device.swipe(x, y - u, x + 4 * u, y + 4 * u, 14);
+    find(By.text("大"));
+    find(By.text("小窗")).click();
+    find(By.text("全屏"));
+    find(By.text("大")).click();
+    inst.runOnMainSync(() -> assertEquals("大", field.getText().toString()));
   }
 
   @Test

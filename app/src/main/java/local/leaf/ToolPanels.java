@@ -48,6 +48,7 @@ final class ToolPanels {
       ime.board.removeView(extra);
       extra = null;
       ime.keys.setVisibility(View.VISIBLE);
+      ime.surfaceUi.showCanvas(true);
     }
   }
 
@@ -66,6 +67,7 @@ final class ToolPanels {
     LinearLayout body = ime.surfaceUi.line();
     extra.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
     ime.keys.setVisibility(View.GONE);
+    ime.surfaceUi.showCanvas(false);
     ime.board.addView(extra, -1, ime.layoutUi.rowHeight() * 4);
     return body;
   }
@@ -253,6 +255,7 @@ final class ToolPanels {
     ime.hand.selected = hand;
     ime.layoutUi.nine = nineKeys;
     ime.english = latin;
+    ime.layoutUi.rememberMode();
     ime.symbols = ime.layoutUi.numbers = false;
     ime.gestures.shift.reset();
     ime.layoutUi.layout();
@@ -406,16 +409,36 @@ final class ToolPanels {
   }
 
   void heightPage() {
-    LinearLayout list = column(page("键盘高度"), 0);
-    TextView info = ime.surfaceUi.label("", 17, ime.ink);
-    list.addView(info, -1, ime.dp(38));
+    LinearLayout body = page("键盘高度");
+    body.setOrientation(LinearLayout.VERTICAL);
+    SeekBar portrait = heightSlider(body, false);
+    SeekBar landscape = heightSlider(body, true);
+    headerBar.removeViewAt(headerBar.getChildCount() - 1);
+    headerBar.addView(action("应用", () -> {
+      ime.prefs().edit()
+          .putInt("portraitHeight", portrait.getProgress())
+          .putInt("landscapeHeight", landscape.getProgress())
+          .apply();
+      ime.layoutUi.layout();
+      ime.composing.refresh();
+    }), ime.dp(64), -1);
+  }
+
+  private SeekBar heightSlider(LinearLayout body, boolean landscape) {
+    LinearLayout line = ime.surfaceUi.line();
+    body.addView(line, new LinearLayout.LayoutParams(-1, 0, 1));
+    String name = landscape ? "横屏" : "竖屏";
+    TextView label = ime.surfaceUi.label(name, 16,
+        landscape == ime.layoutUi.landscape() ? ime.accent : ime.ink);
+    line.addView(label, ime.dp(58), -1);
     SeekBar slider = new MaterialSlider(ime, ime.accent, ime.tint);
+    slider.setContentDescription(name + "键盘高度");
     slider.setMin(80);
     slider.setMax(130);
-    int current = ime.prefs().getInt("height", 100);
-    slider.setProgress(current);
-    info.setText(current + "%");
-    list.addView(slider, -1, ime.dp(46));
+    slider.setProgress(ime.layoutUi.heightPercent(landscape));
+    line.addView(slider, new LinearLayout.LayoutParams(0, -1, 1));
+    TextView info = ime.surfaceUi.label(slider.getProgress() + "%", 15, ime.ink);
+    line.addView(info, ime.dp(64), -1);
     slider.setOnSeekBarChangeListener(
         new SeekBar.OnSeekBarChangeListener() {
           public void onProgressChanged(SeekBar s, int n, boolean user) {
@@ -426,14 +449,6 @@ final class ToolPanels {
 
           public void onStopTrackingTouch(SeekBar s) {}
         });
-    entry(
-        list,
-        "应用高度",
-        () -> {
-          ime.prefs().edit().putInt("height", slider.getProgress()).apply();
-          closeExtra();
-          ime.layoutUi.layout();
-          ime.composing.refresh();
-        });
+    return slider;
   }
 }
